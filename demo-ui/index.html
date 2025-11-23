@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Judge - User Usage Mining Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select, button {
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        button.secondary:hover {
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .event-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .event-type {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .recommendation-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 8px;
+            border-left: 4px solid #f5576c;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score {
+            background: #f5576c;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #c33;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #3c3;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #3c3;
+        }
+
+        .status-offline {
+            background: #c33;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Online Judge - User Usage Mining Demo</h1>
+            <p>Giao diện demo khả năng phân tích và mining dữ liệu sử dụng của người dùng</p>
+            <div style="margin-top: 15px;">
+                <span class="status-indicator" id="collectorStatus"></span>
+                <span>Collector Service (8081)</span>
+                <span class="status-indicator" id="analyzerStatus" style="margin-left: 20px;"></span>
+                <span>Analyzer Service (8082)</span>
+                <span class="status-indicator" id="recommenderStatus" style="margin-left: 20px;"></span>
+                <span>Recommender Service (8083)</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>Số lượng Users:</label>
+                <input type="number" id="numUsers" value="50" min="1" max="200">
+                <label>Số Events/User:</label>
+                <input type="number" id="eventsPerUser" value="100" min="1" max="500">
+                <button onclick="generateMockData()">🎲 Generate Mock Data</button>
+                <button class="secondary" onclick="checkServices()">🔄 Check Services</button>
+            </div>
+            <div class="control-group" style="margin-top: 15px;">
+                <label>User ID:</label>
+                <input type="text" id="userId" placeholder="Nhập User ID hoặc để trống để chọn random">
+                <button onclick="loadUserData()">📊 Load User Data</button>
+                <button onclick="analyzeUser()">🔬 Analyze User</button>
+                <button onclick="getRecommendations()">💡 Get Recommendations</button>
+            </div>
+        </div>
+
+        <div id="messageArea"></div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>📈 User Summary</h2>
+                <div id="userSummary">
+                    <div class="loading">Chưa có dữ liệu. Hãy load user data.</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📊 Usage Statistics</h2>
+                <div class="chart-container">
+                    <canvas id="statsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card full-width">
+                <h2>📝 Recent Usage Events</h2>
+                <div id="usageEvents" style="max-height: 400px; overflow-y: auto;">
+                    <div class="loading">Chưa có dữ liệu.</div>
+                </div>
+            </div>
+
+            <div class="card full-width">
+                <h2>💡 Recommendations</h2>
+                <div id="recommendations">
+                    <div class="loading">Chưa có recommendations. Hãy analyze user và get recommendations.</div>
+                </div>
+            </div>
+
+            <div class="card full-width">
+                <h2>📊 Event Type Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="eventTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const COLLECTOR_URL = 'http://localhost:8081';
+        const ANALYZER_URL = 'http://localhost:8082';
+        const RECOMMENDER_URL = 'http://localhost:8083';
+
+        let statsChart = null;
+        let eventTypeChart = null;
+
+        // Check service status on load
+        window.addEventListener('load', () => {
+            checkServices();
+        });
+
+        async function checkServices() {
+            const services = [
+                { id: 'collectorStatus', url: COLLECTOR_URL, testPath: '/api/collector/mock/generate?users=0&eventsPerUser=0', method: 'POST' },
+                { id: 'analyzerStatus', url: ANALYZER_URL, testPath: '/api/analyzer/jobs/daily', method: 'POST' },
+                { id: 'recommenderStatus', url: RECOMMENDER_URL, testPath: '/api/recommender/users/00000000-0000-0000-0000-000000000001/recommendations?limit=1', method: 'GET' }
+            ];
+
+            for (const service of services) {
+                try {
+                    const response = await fetch(`${service.url}${service.testPath}`, { 
+                        method: service.method,
+                        mode: 'cors'
+                    });
+                    document.getElementById(service.id).className = 'status-indicator status-online';
+                } catch (error) {
+                    // Try with no-cors mode
+                    try {
+                        await fetch(`${service.url}${service.testPath}`, { 
+                            method: service.method,
+                            mode: 'no-cors'
+                        });
+                        document.getElementById(service.id).className = 'status-indicator status-online';
+                    } catch (e) {
+                        document.getElementById(service.id).className = 'status-indicator status-offline';
+                    }
+                }
+            }
+        }
+
+        function showMessage(message, type = 'success') {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                messageArea.innerHTML = '';
+            }, 5000);
+        }
+
+        async function generateMockData() {
+            const numUsers = document.getElementById('numUsers').value;
+            const eventsPerUser = document.getElementById('eventsPerUser').value;
+            
+            showMessage('Đang generate mock data...', 'loading');
+            
+            try {
+                const response = await fetch(
+                    `${COLLECTOR_URL}/api/collector/mock/generate?users=${numUsers}&eventsPerUser=${eventsPerUser}`,
+                    { method: 'POST' }
+                );
+                
+                if (response.ok) {
+                    const result = await response.text();
+                    showMessage(`✅ ${result}`, 'success');
+                } else {
+                    showMessage(`❌ Lỗi: ${response.statusText}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`❌ Lỗi kết nối: ${error.message}`, 'error');
+            }
+        }
+
+        async function loadUserData() {
+            let userId = document.getElementById('userId').value.trim();
+            
+            if (!userId) {
+                // Try to get a random user from events
+                // We'll use a common UUID pattern and try a few
+                const testUserIds = [
+                    '00000000-0000-0000-0000-000000000001',
+                    '00000000-0000-0000-0000-000000000002',
+                    '00000000-0000-0000-0000-000000000003'
+                ];
+                
+                let found = false;
+                for (const testId of testUserIds) {
+                    try {
+                        const response = await fetch(`${COLLECTOR_URL}/api/collector/users/${testId}/events`);
+                        if (response.ok) {
+                            const events = await response.json();
+                            if (events && events.length > 0) {
+                                userId = testId;
+                                document.getElementById('userId').value = userId;
+                                found = true;
+                                break;
+                            }
+                        }
+                    } catch (error) {
+                        continue;
+                    }
+                }
+                
+                if (!found) {
+                    showMessage('⚠️ Chưa có dữ liệu. Hãy generate mock data trước.', 'error');
+                    return;
+                }
+            }
+
+            showMessage('Đang load dữ liệu user...', 'loading');
+
+            try {
+                // Load user events
+                const eventsResponse = await fetch(`${COLLECTOR_URL}/api/collector/users/${userId}/events`);
+                if (eventsResponse.ok) {
+                    const events = await eventsResponse.json();
+                    if (events && events.length > 0) {
+                        displayUsageEvents(events);
+                        updateEventTypeChart(events);
+                        showMessage(`✅ Đã load ${events.length} events`, 'success');
+                    } else {
+                        displayUsageEvents([]);
+                        showMessage('⚠️ User chưa có events', 'error');
+                    }
+                } else {
+                    showMessage(`❌ Không thể load events: ${eventsResponse.statusText}`, 'error');
+                }
+
+                // Load user summary
+                const summaryResponse = await fetch(`${ANALYZER_URL}/api/analyzer/users/${userId}/summary`);
+                if (summaryResponse.ok) {
+                    const summary = await summaryResponse.json();
+                    displayUserSummary(summary);
+                    updateStatsChart(summary);
+                } else if (summaryResponse.status === 404) {
+                    document.getElementById('userSummary').innerHTML = 
+                        '<div class="error">User chưa được analyze. Hãy click "Analyze User" trước.</div>';
+                } else {
+                    document.getElementById('userSummary').innerHTML = 
+                        '<div class="error">Không thể load user summary.</div>';
+                }
+
+            } catch (error) {
+                showMessage(`❌ Lỗi kết nối: ${error.message}`, 'error');
+            }
+        }
+
+        async function analyzeUser() {
+            const userId = document.getElementById('userId').value.trim();
+            if (!userId) {
+                showMessage('⚠️ Vui lòng nhập User ID', 'error');
+                return;
+            }
+
+            showMessage('Đang analyze user...', 'loading');
+
+            try {
+                const response = await fetch(
+                    `${ANALYZER_URL}/api/analyzer/users/${userId}/analyze`,
+                    { method: 'POST' }
+                );
+                
+                if (response.ok) {
+                    const result = await response.text();
+                    showMessage(`✅ ${result}`, 'success');
+                    // Reload user data after analysis
+                    setTimeout(() => loadUserData(), 1000);
+                } else {
+                    showMessage(`❌ Lỗi: ${response.statusText}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`❌ Lỗi: ${error.message}`, 'error');
+            }
+        }
+
+        async function getRecommendations() {
+            const userId = document.getElementById('userId').value.trim();
+            if (!userId) {
+                showMessage('⚠️ Vui lòng nhập User ID', 'error');
+                return;
+            }
+
+            // Check if user has been analyzed first
+            try {
+                const summaryCheck = await fetch(`${ANALYZER_URL}/api/analyzer/users/${userId}/summary`);
+                if (summaryCheck.status === 404) {
+                    showMessage('⚠️ User chưa được analyze. Hãy click "Analyze User" trước.', 'error');
+                    document.getElementById('recommendations').innerHTML = 
+                        '<div class="error">User cần được analyze trước khi có thể lấy recommendations.</div>';
+                    return;
+                }
+            } catch (error) {
+                // Continue anyway, let the recommender service handle it
+            }
+
+            showMessage('Đang lấy recommendations...', 'loading');
+
+            try {
+                const response = await fetch(
+                    `${RECOMMENDER_URL}/api/recommender/users/${userId}/recommendations?limit=10`
+                );
+                
+                if (response.ok) {
+                    const recommendations = await response.json();
+                    if (recommendations && recommendations.length > 0) {
+                        displayRecommendations(recommendations);
+                        showMessage(`✅ Đã lấy ${recommendations.length} recommendations`, 'success');
+                    } else {
+                        displayRecommendations([]);
+                        showMessage('⚠️ Không có recommendations nào cho user này', 'error');
+                    }
+                } else {
+                    const errorText = await response.text();
+                    showMessage(`❌ Lỗi: ${response.statusText}`, 'error');
+                    document.getElementById('recommendations').innerHTML = 
+                        `<div class="error">Không thể lấy recommendations: ${errorText || response.statusText}</div>`;
+                }
+            } catch (error) {
+                showMessage(`❌ Lỗi kết nối: ${error.message}`, 'error');
+                document.getElementById('recommendations').innerHTML = 
+                    `<div class="error">Lỗi kết nối: ${error.message}</div>`;
+            }
+        }
+
+        function displayUserSummary(summary) {
+            const html = `
+                <div class="stat-item">
+                    <span class="stat-label">Total Submissions:</span>
+                    <span class="stat-value">${summary.totalSubmission || 0}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Accepted Submissions:</span>
+                    <span class="stat-value">${summary.acceptedSubmission || 0}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Success Rate:</span>
+                    <span class="stat-value">${((summary.successRate || 0) * 100).toFixed(2)}%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Favorite Language:</span>
+                    <span class="stat-value">${summary.favoriteLang || 'N/A'}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Skill Level:</span>
+                    <span class="stat-value">${summary.skillLevel || 'N/A'}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Last Active:</span>
+                    <span class="stat-value">${summary.lastActive ? new Date(summary.lastActive).toLocaleString('vi-VN') : 'N/A'}</span>
+                </div>
+            `;
+            document.getElementById('userSummary').innerHTML = html;
+        }
+
+        function displayUsageEvents(events) {
+            if (!events || events.length === 0) {
+                document.getElementById('usageEvents').innerHTML = 
+                    '<div class="loading">Chưa có events.</div>';
+                return;
+            }
+
+            const html = events.slice(0, 20).map(event => `
+                <div class="event-item">
+                    <span class="event-type">${event.eventType}</span>
+                    <strong>Problem ID:</strong> ${event.problemId || 'N/A'} | 
+                    <strong>Time:</strong> ${event.createdAt ? new Date(event.createdAt).toLocaleString('vi-VN') : 'N/A'}
+                    ${event.metadata ? `<br><small style="color: #666;">Metadata: ${JSON.stringify(event.metadata)}</small>` : ''}
+                </div>
+            `).join('');
+            
+            document.getElementById('usageEvents').innerHTML = html;
+        }
+
+        function displayRecommendations(recommendations) {
+            if (!recommendations || recommendations.length === 0) {
+                document.getElementById('recommendations').innerHTML = 
+                    '<div class="error">Không có recommendations nào. User có thể cần được analyze trước.</div>';
+                return;
+            }
+
+            const html = recommendations.map((rec, index) => `
+                <div class="recommendation-item">
+                    <div>
+                        <strong>#${index + 1} - Problem ID:</strong> ${rec.problemId || 'N/A'}<br>
+                        <small style="color: #666;">Algorithm: ${rec.algorithm || 'N/A'}</small>
+                    </div>
+                    <div class="score">Score: ${((rec.score || 0) * 100).toFixed(1)}%</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('recommendations').innerHTML = html;
+        }
+
+        function updateStatsChart(summary) {
+            const ctx = document.getElementById('statsChart').getContext('2d');
+            
+            if (statsChart) {
+                statsChart.destroy();
+            }
+
+            statsChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Accepted', 'Failed'],
+                    datasets: [{
+                        data: [
+                            summary.acceptedSubmission || 0,
+                            (summary.totalSubmission || 0) - (summary.acceptedSubmission || 0)
+                        ],
+                        backgroundColor: ['#667eea', '#f5576c'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateEventTypeChart(events) {
+            if (!events || events.length === 0) return;
+
+            const eventTypes = {};
+            events.forEach(event => {
+                eventTypes[event.eventType] = (eventTypes[event.eventType] || 0) + 1;
+            });
+
+            const ctx = document.getElementById('eventTypeChart').getContext('2d');
+            
+            if (eventTypeChart) {
+                eventTypeChart.destroy();
+            }
+
+            eventTypeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(eventTypes),
+                    datasets: [{
+                        label: 'Số lượng Events',
+                        data: Object.values(eventTypes),
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#f5576c'],
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
